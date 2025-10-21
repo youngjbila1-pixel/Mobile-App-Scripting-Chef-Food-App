@@ -1,4 +1,764 @@
 Burger and Pizza Chef Food App 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger & Pizza Menu App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #FF6B35;
+            --secondary: #2D3047;
+            --accent: #FF9A3D;
+            --light: #F8F9FA;
+            --dark: #212529;
+            --success: #28a745;
+            --danger: #dc3545;
+            --gray: #6c757d;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: var(--dark);
+            max-width: 500px;
+            margin: 0 auto;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .screen {
+            display: none;
+            padding: 20px;
+            min-height: 100vh;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title i {
+            font-size: 26px;
+        }
+
+        .total-count {
+            background: var(--secondary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            box-shadow: var(--shadow);
+        }
+
+        .bounce {
+            animation: bounce 0.6s;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--gray);
+            color: var(--gray);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .menu-item {
+            background: white;
+            padding: 16px;
+            border-radius: var(--radius);
+            margin-bottom: 12px;
+            box-shadow: var(--shadow);
+            animation: slideIn 0.5s ease;
+            border-left: 4px solid var(--primary);
+            transition: transform 0.3s;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .dish-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--dark);
+            flex: 1;
+        }
+
+        .price {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .course {
+            font-size: 14px;
+            color: var(--gray);
+            font-style: italic;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .description {
+            font-size: 14px;
+            color: var(--dark);
+            line-height: 1.5;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .empty-state-text {
+            font-size: 18px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .label {
+            display: block;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: white;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            transition: border 0.3s;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .course-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .course-option {
+            padding: 10px 16px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .course-option.selected {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        .alert {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            max-width: 90%;
+            text-align: center;
+            animation: fadeIn 0.3s, fadeIn 0.3s reverse 2s 1 forwards;
+            border-top: 4px solid var(--success);
+        }
+
+        .alert.error {
+            border-top: 4px solid var(--danger);
+        }
+
+        .alert-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .back-button {
+            background: none;
+            border: none;
+            font-size: 16px;
+            color: var(--primary);
+            cursor: pointer;
+            padding: 5px 0;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+        }
+
+        .pulse {
+            animation: pulse 0.5s;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            gap: 10px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+
+        .course-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Home Screen -->
+    <div id="homeScreen" class="screen active">
+        <div class="header">
+            <h1 class="title"><i class="fas fa-utensils"></i> Burger & Pizza Menu</h1>
+            <div id="totalCount" class="total-count">Items: 0</div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-value" id="burgersCount">0</div>
+                <div class="stat-label">Burgers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="pizzasCount">0</div>
+                <div class="stat-label">Pizzas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="sidesCount">0</div>
+                <div class="stat-label">Sides</div>
+            </div>
+        </div>
+
+        <button id="addAllButton" class="btn btn-success">
+            <i class="fas fa-cart-plus"></i> Add All Items to Cart (0)
+        </button>
+        <button id="addItemButton" class="btn btn-primary">
+            <i class="fas fa-plus-circle"></i> Add New Menu Item
+        </button>
+
+        <div id="menuItemsContainer">
+            <div class="empty-state">
+                <i class="fas fa-utensils"></i>
+                <p class="empty-state-text">No menu items yet!<br>Add your first item to get started.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Menu Item Screen -->
+    <div id="addItemScreen" class="screen">
+        <button id="backButton" class="back-button">
+            <i class="fas fa-arrow-left"></i> Back to Menu
+        </button>
+        <h2 class="title"><i class="fas fa-plus-circle"></i> Add Menu Item</h2>
+
+        <div class="form-group">
+            <label class="label" for="dishName">Dish Name *</label>
+            <input type="text" id="dishName" class="input" placeholder="Enter dish name (e.g., Classic Cheeseburger)">
+        </div>
+
+        <div class="form-group">
+            <label class="label" for="description">Description *</label>
+            <textarea id="description" class="input textarea" placeholder="Enter description (e.g., Juicy beef patty with cheese, lettuce, and special sauce)"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="label">Course *</label>
+            <div class="course-options">
+                <div class="course-option selected" data-course="Burgers">
+                    <i class="fas fa-hamburger"></i> Burgers
+                </div>
+                <div class="course-option" data-course="Pizzas">
+                    <i class="fas fa-pizza-slice"></i> Pizzas
+                </div>
+                <div class="course-option" data-course="Sides">
+                    <i class="fas fa-french-fries"></i> Sides
+                </div>
+                <div class="course-option" data-course="Desserts">
+                    <i class="fas fa-ice-cream"></i> Desserts
+                </div>
+                <div class="course-option" data-course="Drinks">
+                    <i class="fas fa-coffee"></i> Drinks
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="label" for="price">Price (R) *</label>
+            <input type="number" id="price" class="input" placeholder="Enter price (e.g., 99.99)" step="0.01" min="0">
+        </div>
+
+        <button id="submitButton" class="btn btn-primary">
+            <i class="fas fa-save"></i> Add to Menu
+        </button>
+        <button id="cancelButton" class="btn btn-outline">
+            <i class="fas fa-times"></i> Cancel
+        </button>
+    </div>
+
+    <script>
+        // Menu Item Class
+        class MenuItem {
+            constructor(id, dishName, description, course, price) {
+                this.id = id;
+                this.dishName = dishName;
+                this.description = description;
+                this.course = course;
+                this.price = price;
+            }
+        }
+
+        // Main Application Class
+        class BurgerPizzaApp {
+            constructor() {
+                this.menuItems = [];
+                this.currentCourse = 'Burgers';
+                this.init();
+            }
+
+            init() {
+                // DOM Elements
+                this.homeScreen = document.getElementById('homeScreen');
+                this.addItemScreen = document.getElementById('addItemScreen');
+                this.menuItemsContainer = document.getElementById('menuItemsContainer');
+                this.totalCountElement = document.getElementById('totalCount');
+                this.burgersCountElement = document.getElementById('burgersCount');
+                this.pizzasCountElement = document.getElementById('pizzasCount');
+                this.sidesCountElement = document.getElementById('sidesCount');
+                this.addAllButton = document.getElementById('addAllButton');
+                this.addItemButton = document.getElementById('addItemButton');
+                this.backButton = document.getElementById('backButton');
+                this.submitButton = document.getElementById('submitButton');
+                this.cancelButton = document.getElementById('cancelButton');
+                this.dishNameInput = document.getElementById('dishName');
+                this.descriptionInput = document.getElementById('description');
+                this.priceInput = document.getElementById('price');
+                this.courseOptions = document.querySelectorAll('.course-option');
+
+                // Event Listeners
+                this.addItemButton.addEventListener('click', () => this.showAddItemScreen());
+                this.backButton.addEventListener('click', () => this.showHomeScreen());
+                this.submitButton.addEventListener('click', () => this.addMenuItem());
+                this.cancelButton.addEventListener('click', () => this.showHomeScreen());
+                this.addAllButton.addEventListener('click', () => this.addAllToCart());
+
+                // Course selection
+                this.courseOptions.forEach(option => {
+                    option.addEventListener('click', () => this.selectCourse(option));
+                });
+
+                // Load sample data for demo
+                this.loadSampleData();
+                
+                // Initial render
+                this.renderMenuItems();
+            }
+
+            loadSampleData() {
+                // Add some sample menu items for demonstration
+                const sampleItems = [
+                    new MenuItem(
+                        '1',
+                        'Classic Cheeseburger',
+                        'Juicy beef patty with melted cheese, fresh lettuce, tomato, and our special sauce',
+                        'Burgers',
+                        89.99
+                    ),
+                    new MenuItem(
+                        '2',
+                        'Margherita Pizza',
+                        'Classic pizza with tomato sauce, fresh mozzarella, and basil leaves',
+                        'Pizzas',
+                        129.99
+                    ),
+                    new MenuItem(
+                        '3',
+                        'Loaded Fries',
+                        'Crispy fries topped with cheese, bacon bits, and spring onions',
+                        'Sides',
+                        49.99
+                    )
+                ];
+                
+                this.menuItems = sampleItems;
+            }
+
+            showScreen(screenToShow) {
+                // Hide all screens
+                document.querySelectorAll('.screen').forEach(screen => {
+                    screen.classList.remove('active');
+                });
+
+                // Show the requested screen
+                screenToShow.classList.add('active');
+            }
+
+            showHomeScreen() {
+                this.showScreen(this.homeScreen);
+                this.renderMenuItems();
+            }
+
+            showAddItemScreen() {
+                this.showScreen(this.addItemScreen);
+                this.resetForm();
+            }
+
+            selectCourse(selectedOption) {
+                this.courseOptions.forEach(option => {
+                    option.classList.remove('selected');
+                });
+                selectedOption.classList.add('selected');
+                this.currentCourse = selectedOption.getAttribute('data-course');
+            }
+
+            resetForm() {
+                this.dishNameInput.value = '';
+                this.descriptionInput.value = '';
+                this.priceInput.value = '';
+                
+                // Reset course selection to Burgers
+                this.courseOptions.forEach(option => {
+                    option.classList.remove('selected');
+                    if (option.getAttribute('data-course') === 'Burgers') {
+                        option.classList.add('selected');
+                    }
+                });
+                this.currentCourse = 'Burgers';
+            }
+
+            validateForm() {
+                if (!this.dishNameInput.value.trim()) {
+                    this.showAlert('Error', 'Please enter a dish name', true);
+                    this.shakeElement(this.dishNameInput);
+                    return false;
+                }
+
+                if (!this.descriptionInput.value.trim()) {
+                    this.showAlert('Error', 'Please enter a description', true);
+                    this.shakeElement(this.descriptionInput);
+                    return false;
+                }
+
+                const price = parseFloat(this.priceInput.value);
+                if (isNaN(price) || price <= 0) {
+                    this.showAlert('Error', 'Please enter a valid price', true);
+                    this.shakeElement(this.priceInput);
+                    return false;
+                }
+
+                return true;
+            }
+
+            addMenuItem() {
+                if (!this.validateForm()) return;
+
+                const newItem = new MenuItem(
+                    Date.now().toString(), // Simple ID generation
+                    this.dishNameInput.value.trim(),
+                    this.descriptionInput.value.trim(),
+                    this.currentCourse,
+                    parseFloat(this.priceInput.value)
+                );
+
+                this.menuItems.push(newItem);
+                this.showAlert('Success!', 'Menu item added successfully!');
+                
+                // Animate the total count
+                this.animateTotalCount();
+                
+                // Return to home screen after a delay
+                setTimeout(() => {
+                    this.showHomeScreen();
+                }, 1500);
+            }
+
+            renderMenuItems() {
+                // Update total count
+                this.totalCountElement.textContent = `Items: ${this.menuItems.length}`;
+                this.addAllButton.innerHTML = `<i class="fas fa-cart-plus"></i> Add All Items to Cart (${this.menuItems.length})`;
+
+                // Update category counts
+                this.updateCategoryCounts();
+
+                // Clear container
+                this.menuItemsContainer.innerHTML = '';
+
+                if (this.menuItems.length === 0) {
+                    // Show empty state
+                    const emptyState = document.createElement('div');
+                    emptyState.className = 'empty-state';
+                    emptyState.innerHTML = `
+                        <i class="fas fa-utensils"></i>
+                        <p class="empty-state-text">No menu items yet!<br>Add your first item to get started.</p>
+                    `;
+                    this.menuItemsContainer.appendChild(emptyState);
+                    return;
+                }
+
+                // Add each menu item
+                this.menuItems.forEach((item, index) => {
+                    const menuItemElement = document.createElement('div');
+                    menuItemElement.className = 'menu-item';
+                    menuItemElement.style.animationDelay = `${index * 0.1}s`;
+                    
+                    // Get icon based on course
+                    let icon = 'fa-utensils';
+                    if (item.course === 'Burgers') icon = 'fa-hamburger';
+                    else if (item.course === 'Pizzas') icon = 'fa-pizza-slice';
+                    else if (item.course === 'Sides') icon = 'fa-french-fries';
+                    else if (item.course === 'Desserts') icon = 'fa-ice-cream';
+                    else if (item.course === 'Drinks') icon = 'fa-coffee';
+                    
+                    menuItemElement.innerHTML = `
+                        <div class="item-header">
+                            <div class="dish-name">${item.dishName}</div>
+                            <div class="price">R${item.price.toFixed(2)}</div>
+                        </div>
+                        <div class="course"><i class="fas ${icon}"></i> ${item.course}</div>
+                        <div class="description">${item.description}</div>
+                    `;
+                    
+                    this.menuItemsContainer.appendChild(menuItemElement);
+                });
+            }
+
+            updateCategoryCounts() {
+                const burgers = this.menuItems.filter(item => item.course === 'Burgers').length;
+                const pizzas = this.menuItems.filter(item => item.course === 'Pizzas').length;
+                const sides = this.menuItems.filter(item => item.course === 'Sides').length;
+                
+                this.burgersCountElement.textContent = burgers;
+                this.pizzasCountElement.textContent = pizzas;
+                this.sidesCountElement.textContent = sides;
+            }
+
+            addAllToCart() {
+                if (this.menuItems.length === 0) {
+                    this.showAlert('No Items', 'Please add some menu items first!', true);
+                    return;
+                }
+
+                this.showAlert('Success!', `Added all ${this.menuItems.length} items to the cart!`);
+                this.addAllButton.classList.add('pulse');
+                setTimeout(() => {
+                    this.addAllButton.classList.remove('pulse');
+                }, 500);
+            }
+
+            animateTotalCount() {
+                this.totalCountElement.classList.remove('bounce');
+                // Trigger reflow
+                void this.totalCountElement.offsetWidth;
+                this.totalCountElement.classList.add('bounce');
+            }
+
+            shakeElement(element) {
+                element.classList.remove('shake');
+                // Trigger reflow
+                void element.offsetWidth;
+                element.classList.add('shake');
+            }
+
+            showAlert(title, message, isError = false) {
+                // Remove existing alerts
+                const existingAlert = document.querySelector('.alert');
+                if (existingAlert) {
+                    existingAlert.remove();
+                }
+
+                // Create new alert
+                const alert = document.createElement('div');
+                alert.className = `alert ${isError ? 'error' : ''}`;
+                
+                const icon = isError ? 'fa-exclamation-circle' : 'fa-check-circle';
+                
+                alert.innerHTML = `
+                    <div class="alert-title">
+                        <i class="fas ${icon}"></i> ${title}
+                    </div>
+                    <div>${message}</div>
+                `;
+
+                document.body.appendChild(alert);
+
+                // Remove alert after animation
+                setTimeout(() => {
+                    if (alert.parentNode) {
+                        alert.parentNode.removeChild(alert);
+                    }
+                }, 3000);
+            }
+        }
+
+        // Initialize the app when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new BurgerPizzaApp();
+        });
+    </script>
+</body>
+</html>
 Description:
 A React Native mobile application designed for chefs to manage their burger and pizza restaurant menu. This app allows chefs to easily add, view, and organize menu items.
 Key Functionality:
